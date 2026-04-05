@@ -1,0 +1,23 @@
+{
+  "name": "steam-manager",
+  "version": "1.0.9",
+  "description": "Steam Multi-Account Manager",
+  "main": "./out/main/index.js",
+  "dependencies": {
+    "@electron-toolkit/utils": "^4.0.0",
+    "adm-zip": "^0.5.16",
+    "axios": "^1.13.5",
+    "globaloffensive": "^3.2.0",
+    "https-proxy-agent": "^7.0.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "sql.js": "^1.11.0",
+    "steam-session": "^1.9.0",
+    "steam-totp": "^2.1.2",
+    "steam-tradeoffer-manager": "^2.11.0",
+    "steam-user": "^5.2.0",
+    "steamcommunity": "^3.48.0",
+    "ws": "^8.19.0"
+  }
+}

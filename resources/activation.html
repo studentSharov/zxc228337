@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    overflow: hidden;
+  }
+  .titlebar {
+    height: 32px;
+    background: #16213e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-app-region: drag;
+    font-size: 13px;
+    color: #8892b0;
+    position: relative;
+  }
+  .close-btn {
+    position: absolute;
+    right: 8px;
+    top: 4px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: #8892b0;
+    font-size: 16px;
+    cursor: pointer;
+    -webkit-app-region: no-drag;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .close-btn:hover { background: #e74c3c; color: #fff; }
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 32px;
+  }
+  .logo {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #ccd6f6;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: #8892b0;
+    margin-bottom: 18px;
+  }
+
+  .servers-block {
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 16px;
+  }
+  .servers-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .servers-label {
+    font-size: 11px;
+    color: #8892b0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .refresh-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,.1);
+    color: #8892b0;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .refresh-btn:hover { border-color: #667eea; color: #667eea; }
+  .refresh-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .server-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .server-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 2px solid #233554;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    background: #0a192f;
+  }
+  .server-item:hover { border-color: #495670; }
+  .server-item.active { border-color: #667eea; background: rgba(102,126,234,.08); }
+  .server-item.offline { opacity: .6; }
+
+  .server-radio {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #495670;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .server-item.active .server-radio { border-color: #667eea; }
+  .server-item.active .server-radio::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #667eea;
+  }
+
+  .server-name {
+    font-size: 13px;
+    color: #ccd6f6;
+    flex: 1;
+  }
+
+  .server-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #555;
+  }
+  .status-dot.online { background: #2ecc71; }
+  .status-dot.offline { background: #e74c3c; }
+  .status-dot.checking { background: #f39c12; animation: pulse .8s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+  .status-text { color: #8892b0; }
+  .status-text.online { color: #2ecc71; }
+  .status-text.offline { color: #e74c3c; }
+
+  .input-group {
+    width: 100%;
+    max-width: 360px;
+  }
+  input {
+    width: 100%;
+    padding: 11px 16px;
+    border: 2px solid #233554;
+    border-radius: 10px;
+    background: #0a192f;
+    color: #ccd6f6;
+    font-size: 15px;
+    font-family: 'Consolas', monospace;
+    letter-spacing: 2px;
+    text-align: center;
+    outline: none;
+    text-transform: uppercase;
+  }
+  input:focus { border-color: #667eea; }
+  input::placeholder { color: #495670; letter-spacing: 1px; font-size: 13px; }
+  button.activate {
+    width: 100%;
+    max-width: 360px;
+    padding: 11px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  button.activate:hover { opacity: 0.9; }
+  button.activate:disabled { opacity: 0.5; cursor: not-allowed; }
+  .message {
+    margin-top: 12px;
+    font-size: 12px;
+    min-height: 18px;
+    text-align: center;
+  }
+  .message.error { color: #e74c3c; }
+  .message.success { color: #2ecc71; }
+</style>
+</head>
+<body>
+  <div class="titlebar">
+    Активация лицензии
+    <button class="close-btn" onclick="window.close()">&#x2715;</button>
+  </div>
+  <div class="content">
+    <div class="logo">&#x1f511;</div>
+    <h2>Steam Manager</h2>
+    <p class="subtitle">Введите лицензионный ключ для активации</p>
+
+    <div class="servers-block">
+      <div class="servers-header">
+        <span class="servers-label">Сервер</span>
+        <button class="refresh-btn" id="refreshBtn" onclick="pingServers()">Обновить</button>
+      </div>
+      <div class="server-list" id="serverList"></div>
+    </div>
+
+    <div class="input-group">
+      <input id="keyInput" type="text" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" maxlength="23" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="activate" id="activateBtn" disabled>Активировать</button>
+    <div class="message" id="msg"></div>
+  </div>
+
+<script>
+  var input = document.getElementById('keyInput');
+  var btn = document.getElementById('activateBtn');
+  var msg = document.getElementById('msg');
+  var refreshBtn = document.getElementById('refreshBtn');
+  var serverList = document.getElementById('serverList');
+
+  var selectedIndex = 0;
+  var servers = [];
+
+  var ERROR_MAP = {
+    'invalid_key': 'Неверный ключ',
+    'key_revoked': 'Ключ отозван',
+    'key_expired': 'Срок действия ключа истёк',
+    'max_devices_reached': 'Превышено кол-во устройств',
+    'device_banned': 'Устройство заблокировано',
+    'rate_limited': 'Слишком много попыток, подождите',
+  };
+
+  function renderServers() {
+    serverList.innerHTML = '';
+    servers.forEach(function(s) {
+      var div = document.createElement('div');
+      div.className = 'server-item' + (s.index === selectedIndex ? ' active' : '') + (!s.online && !s.checking ? ' offline' : '');
+      div.onclick = function() { selectServer(s.index); };
+
+      var statusClass = s.checking ? 'checking' : (s.online ? 'online' : 'offline');
+      var statusLabel = s.checking ? '...' : (s.online ? s.latencyMs + 'ms' : 'offline');
+
+      div.innerHTML =
+        '<div class="server-radio"></div>' +
+        '<span class="server-name">' + s.name + '</span>' +
+        '<div class="server-status">' +
+          '<div class="status-dot ' + statusClass + '"></div>' +
+          '<span class="status-text ' + statusClass + '">' + statusLabel + '</span>' +
+        '</div>';
+
+      serverList.appendChild(div);
+    });
+  }
+
+  function selectServer(index) {
+    selectedIndex = index;
+    renderServers();
+    if (window.api && window.api.licenseSelectServer) {
+      window.api.licenseSelectServer(index);
+    }
+  }
+
+  function pingServers() {
+    refreshBtn.disabled = true;
+    servers.forEach(function(s) { s.checking = true; s.online = false; s.latencyMs = 0; });
+    renderServers();
+
+    if (window.api && window.api.licensePingServers) {
+      window.api.licensePingServers().then(function(results) {
+        servers = results.map(function(r) {
+          return { index: r.index, name: r.name, online: r.online, latencyMs: r.latencyMs, checking: false };
+        });
+
+        var anyOnline = servers.some(function(s) { return s.online; });
+        if (anyOnline && !servers[selectedIndex].online) {
+          var first = servers.find(function(s) { return s.online; });
+          if (first) selectServer(first.index);
+        }
+
+        renderServers();
+        refreshBtn.disabled = false;
+      }).catch(function() {
+        servers.forEach(function(s) { s.checking = false; });
+        renderServers();
+        refreshBtn.disabled = false;
+      });
+    }
+  }
+
+  // Init with placeholder names, then ping
+  servers = [
+    { index: 0, name: 'Сервер 1', online: false, latencyMs: 0, checking: true },
+    { index: 1, name: 'Сервер 2', online: false, latencyMs: 0, checking: true },
+  ];
+  renderServers();
+  setTimeout(pingServers, 300);
+
+  input.addEventListener('input', function() {
+    var val = input.value.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    var formatted = '';
+    for (var i = 0; i < val.length && i < 20; i++) {
+      if (i > 0 && i % 5 === 0) formatted += '-';
+      formatted += val[i];
+    }
+    input.value = formatted;
+    btn.disabled = val.length !== 20;
+    msg.textContent = '';
+    msg.className = 'message';
+  });
+
+  btn.addEventListener('click', async function() {
+    if (!servers[selectedIndex] || !servers[selectedIndex].online) {
+      msg.textContent = 'Выбранный сервер недоступен';
+      msg.className = 'message error';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Проверка...';
+    msg.textContent = '';
+    msg.className = 'message';
+    try {
+      await window.api.licenseActivate(input.value);
+    } catch (err) {
+      msg.textContent = ERROR_MAP[err.message] || err.message || 'Ошибка активации';
+      msg.className = 'message error';
+      btn.disabled = false;
+      btn.textContent = 'Активировать';
+    }
+  });
+
+  if (window.api && window.api.onLicenseResult) {
+    window.api.onLicenseResult(function(result) {
+      if (result.success) {
+        msg.textContent = 'Лицензия активирована!';
+        msg.className = 'message success';
+        btn.textContent = 'Готово';
+      } else {
+        msg.textContent = ERROR_MAP[result.error] || result.error || 'Ошибка активации';
+        msg.className = 'message error';
+        btn.disabled = false;
+        btn.textContent = 'Активировать';
+      }
+    });
+  }
+
+  input.focus();
+</script>
+</body>
+</html>
